@@ -1,0 +1,152 @@
+import os #used to build file paths and access Documents folder
+
+#Step 1: Setup - Get the user's Documents folder path
+#os.path.expanduser(~/Documents) works across Windows, Mac, and linux
+doc_path= os.path.expanduser("~/Documents")
+
+#Ensure that the Documents folder exists (it usually does by default)
+#If nott, create it to avoid errors when saving files
+if not os.path.exists(doc_path):
+    os.makedirs(doc_path)
+
+#Step 1: Create the Main Menu Loop
+while True: #runs until user chooses 3==Exit
+    print("\n===== Student Records Menu =====") #Displaying of Main menu at extension options para sa user
+    print("1. Register Student")
+    print("2. Open Student Record")
+    print("3. Exit")
+    #Challenge Extensions
+    print("4. Search by Name")
+    print("5. Update Record")
+    print("6. Delete Record")
+    
+    user_choice = input("Enter the number of your choice: ") #ask the user to input what number(1-6) of option they wanna use
+
+#Step 2: Register Student (Option 1)
+    if user_choice == "1":
+        print("\n=== Register Student ===")
+
+        #Collecting student details using input():
+        studentNum = input("Enter Student No.: ")
+        lastName = input("Enter Last Name: ")
+        firstName = input("Enter First Name: ")
+        middleInitial = input("Enter Middle Initial: ")
+        program = input("Enter Program: ")
+        age = input("Enter Age: ")
+        gender = input("Enter Gender: ")
+        bday = input("Enter Birthday (MM/DD/YYYY): ")
+        contactNum= input("Enter Contact No.: ")
+
+#Store all of the details inside a list of formatted strings, easier to loop when saving the file
+        student_data = [
+            f"Student No.: {studentNum}",
+            f"Full Name: {lastName}, {firstName} {middleInitial}.",
+            f"Program: {program}",
+            f"Age: {age}",
+            f"Gender: {gender}",
+            f"Birthday: {bday}",
+            f"Contact No.: {contactNum}"
+        ]
+
+#Build file path where the file will be saved
+        filePath = os.path.join(doc_path, studentNum + ".txt")
+        with open(filePath, "w") as f:  #open the file into write mode, each line is written in text file
+            for line in student_data: #Save the list into a text file
+                f.write(line + "\n")
+        
+        print(f"The student record has been successfully saved in the Documents folder as {studentNum}.txt.") #confirmation message
+              
+#Step 3: Open Student Record (Option 2)
+    elif user_choice == "2":
+        print("\n=== Open Student Record ===")
+        studentNum = input("Enter Student No. to open: ") #Ask for the student number
+        filePath = os.path.join(doc_path, studentNum + ".txt") #Build file path to find in the Documents folder
+        
+        try: #Add error handling
+            with open(filePath, "r") as f: # open the file in read mode
+                print("\n--- Student Record: ---")
+                for line in f: #Display each line using a for loop
+                    print(line.strip())  #eto ang magdidisplay ng kada line
+        except FileNotFoundError: #show error message, if hindi nag eexist ang file
+            print("Student record not found.") #error message
+
+#Step 4: Exit (Option 3)
+    elif user_choice == "3": #Break the loop when user chooses number 3
+        print("\nWe appreciate your usage of Student Records Management, Goodbye!") #Print a goodbye message
+        break 
+
+#Challenge Extension 1. Search by Name
+    elif user_choice == "4":
+        print("\n=== Search by Name ===") #Add a menu option to search records by name
+        searchByName = input("Enter the name of student to search: ").lower() #.lower() for searching to not be case-sensitive
+        found = False #flag variable found with value false to set that there is no record found at the start
+        #using loop, iisa-isahin hanapin ang file sa folder
+        for fileName in os.listdir(doc_path): #os.listdir to get all the files from Documents folder (doc_path)
+            if fileName.endswith(".txt"): #checks if the current file is .txt
+                filePath = os.path.join(doc_path, fileName) #full path is constituted of the file to be opened
+                with open(filePath, "r") as file: #into read mode
+                    inside = file.read() #reading the whole content of the file, all details of the student is inside this variable
+                    if searchByName.lower() in inside.lower(): #checks if the looked for name is inside the file
+                        print(f"\n--- Match is found in: {fileName} ---") #if name is found, this message will display
+                        print(inside) #print buong content ng file
+                        found = True #for match found
+        
+        if not found:
+            print("Sorry, we've found no record of a student with that name.") #message for no match with the searched name
+
+#Challenge Extension 2. Update Record 
+    elif user_choice == "5":
+        print("\n=== Update Record ===") #Add a menu option to edit/overwrite an existing record
+        studentNum = input("Enter Student No. to update: ") #ask the user to input student number they want to search
+        filePath = os.path.join(doc_path, studentNum + ".txt") #.join to combine doc foler path with studentNum.txt
+
+        if os.path.exists(filePath): #check if the file is existing in doc folder
+            print("An existing record has been found. To update, enter new details:") #if file found, this message will let the user know its ready to be updated
+            lastName = input("Enter Last Name: ") #same variable names above for easier reading of the program, and for consistency
+            firstName = input("Enter First Name: ")
+            middleInitial = input("Enter Middle Initial: ")
+            program = input("Enter Program: ")
+            age = input("Enter Age: ")
+            gender = input("Enter Gender: ")
+            bday = input("Enter Birthday (MM/DD/YYYY): ")
+            contactNum = input("Enter Contact No.: ")
+
+            student_data = [ #turn the new inputted infos into list of strings
+                f"Student No.: {studentNum}",
+                f"Full Name: {lastName}, {firstName} {middleInitial}.",
+                f"Program: {program}",
+                f"Age: {age}",
+                f"Gender: {gender}",
+                f"Birthday: {bday}",
+                f"Contact No.: {contactNum}"
+            ]
+
+            with open(filePath, "w") as f: #open write mode to erase past content of the file before putting the new details in
+                for line in student_data: #loop for each line of data in the list  
+                    f.write(line + "\n") #write in the file
+
+            print("The student Record has been successfully updated.") #confirmation message
+        else:
+            print("No student record is found.") #no student number if hindi match ang ininput ni user sa studentNum
+    
+# Challenge Extension 3: Delete Record 
+    elif user_choice == "6": 
+        print("\n=== Delete Record ===") #Add a menu option to remove a student's file.
+        studentNum = input("Enter the Student No. you want to delete: ") 
+        filePath = os.path.join(doc_path, studentNum + ".txt") #used again to find the right file path of the record
+        
+        if os.path.exists(filePath): #check if the file is existing
+            os.remove(filePath) #using .remove to delete the file found in the doc folder
+            print(f"The record of {studentNum}.txt has been successfully deleted.") #confirmation message
+       
+        else: 
+            print("Sorry, we found no student record.") #no file found     
+
+    else:
+        print("Choice is invalid. Please enter numbers from 1-6 only.") #catch-all if user inputs number not in the range of only 1-6
+
+
+        
+
+    
+
